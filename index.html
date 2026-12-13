@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aeirryz Kai’s Photo Booth</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{--red:#d01f25;--dark:#111;--cream:#f8f4e8;--gold:#ffd23a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:#fff;text-align:center;overflow:hidden;
+ background:radial-gradient(circle at 50% 30%,#e8333a,#a8141a 70%)}
+body::before{content:"";position:fixed;inset:0;opacity:.07;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/60px 60px;pointer-events:none}
+.bar{position:fixed;left:0;right:0;height:30px;background:repeating-conic-gradient(var(--dark) 0 25%,#fff 0 50%) 0 0/30px 30px;z-index:5}
+.top{top:0}.bot{bottom:0}
+.s{display:none;position:relative;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:46px 20px}
+.s.on{display:flex}
+h1,h2,.bg{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;text-shadow:3px 3px 0 #000;line-height:1.1}
+h1{font-size:clamp(28px,6vw,64px)} h2{font-size:clamp(24px,4vw,40px)}
+.sub{font-size:clamp(15px,2vw,20px);font-weight:800;margin:0;opacity:.95}
+.card{background:var(--cream);color:#111;border:4px solid #000;border-radius:22px;padding:26px 28px;box-shadow:0 8px 0 #000;display:flex;flex-direction:column;gap:14px;align-items:center;width:min(480px,92vw)}
+input,select{font:800 20px Nunito,sans-serif;padding:14px 18px;border-radius:14px;border:3px solid #000;width:100%}
+button,.btn{font:400 20px Bungee,Impact,sans-serif;padding:14px 26px;border-radius:14px;border:3px solid #000;background:#fff;color:#111;cursor:pointer;box-shadow:0 5px 0 #000;text-decoration:none;display:inline-block}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+button:disabled{opacity:.5}
+.go{background:var(--gold)}
+.steps{display:flex;gap:8px;font:400 13px Bungee,sans-serif;position:absolute;top:44px}
+.steps span{padding:6px 12px;border-radius:99px;background:#0006}.steps .on{background:var(--gold);color:#111}
+.logo{width:120px;height:120px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px #000;object-fit:cover}
+.frames{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:1100px}
+.fr{cursor:pointer;display:flex;flex-direction:column;gap:6px;font:400 14px Bungee,sans-serif}
+.fr canvas{width:min(190px,28vw);background:#bbb;border:4px solid #000;border-radius:12px;box-shadow:0 5px 0 #000;transition:transform .15s}
+.fr:hover canvas{transform:translateY(-6px) rotate(-1.5deg);outline:4px solid var(--gold)}
+#stage{position:relative;display:flex;justify-content:center}
+#view{height:min(74vh,calc(92vw*1.25));aspect-ratio:4/5;border:5px solid #000;border-radius:14px;background:#222;box-shadow:0 8px 0 #000}
+#cnt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(30vh,220px) Bungee,sans-serif;text-shadow:6px 6px 0 #000;pointer-events:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+#flash.pop{animation:fl .8s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+#res{height:min(62vh,calc(92vw*1.25));aspect-ratio:4/5;border:5px solid #000;border-radius:14px;box-shadow:0 8px 0 #000}
+.pill{background:#000a;padding:8px 16px;border-radius:99px;font-weight:800;font-size:16px}
+.err{background:#000;padding:8px 14px;border-radius:10px;font-weight:800}
+.mini{position:fixed;bottom:40px;right:14px;font-size:13px;opacity:.8;z-index:6}.mini a{color:#fff;cursor:pointer;text-decoration:underline;margin-left:10px}
+[hidden]{display:none!important}
+.s{overflow-y:auto}
+#s2,#s4{justify-content:flex-start;padding-top:70px}
+.fr{position:relative}
+.fr img{width:min(190px,42vw);height:auto;background:#fff;border:4px solid #000;border-radius:12px;box-shadow:0 5px 0 #000;transition:transform .15s}
+.fr:hover img{transform:translateY(-6px) rotate(-1.5deg);outline:4px solid var(--gold)}
+.badge{position:absolute;top:-8px;right:-6px;background:var(--gold);color:#111;border:3px solid #000;border-radius:99px;padding:3px 9px;font:400 12px Bungee,sans-serif}
+#view{height:auto;width:auto;aspect-ratio:auto;max-height:60vh;max-width:92vw}
+#res{height:auto;width:auto;aspect-ratio:auto;max-height:46vh;max-width:90vw}
+#tag{font:400 20px Bungee,sans-serif;text-shadow:2px 2px 0 #000}
+#chip{font-size:13px;max-width:92vw}
+.pill.ok{background:#0a7d2c}.pill.err{background:#000}.pill.wait{background:#7a5a00}
+#ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+</style>
+</head>
+<body>
+<div class="bar top"></div><div class="bar bot"></div>
+
+<section class="s on" id="s1">
+  <img class="logo" src="assets/baby_face.png" alt="Aeirryz Kai">
+  <h1>Aeirryz Kai’s<br>Photo Booth</h1>
+  <p class="sub">Christening & 1st Birthday 🏁</p>
+  <button class="go" id="start" style="font-size:28px;padding:20px 40px">TAP TO START ▶</button>
+  <div class="mini"><span id="count"></span><a id="csv">Email list (CSV)</a><a id="fs">Fullscreen</a></div>
+</section>
+
+<section class="s" id="s2">
+  <div class="steps"><span class="on">1 FRAME</span><span>2 SMILE</span><span>3 SEND</span></div>
+  <h2>Pili ng frame!</h2>
+  <div class="frames" id="frames"></div>
+</section>
+
+<section class="s" id="s3">
+  <div class="steps"><span>1 FRAME</span><span class="on">2 SMILE</span><span>3 SEND</span></div>
+  <div id="tag">Ready?</div>
+  <div id="stage"><canvas id="view" width="1000" height="800"></canvas><div id="cnt"></div></div>
+  <div id="ctl">
+    <button id="back3">◀ FRAMES</button>
+    <button class="go" id="snap">📸 START</button>
+    <button id="flip">🔄 CAMERA</button>
+    <select id="cam" title="Camera" style="width:240px"></select>
+  </div>
+  <div class="pill" id="chip"></div>
+  <div class="err" id="e3" hidden></div>
+</section>
+
+<section class="s" id="s4">
+  <div class="steps"><span>1 FRAME</span><span>2 SMILE</span><span class="on">3 SEND</span></div>
+  <h2>Ito na ang print mo! 🏁</h2>
+  <img id="res" alt="Your photo booth print">
+  <div class="card" style="gap:10px">
+    <input id="email" type="email" placeholder="your@email.com" autocomplete="off" inputmode="email">
+    <button class="go" id="send">📧 SEND TO EMAIL</button>
+    <div class="pill" id="st" hidden></div>
+  </div>
+  <div class="row">
+    <button id="retake">🔁 RETAKE</button>
+    <a id="dl" class="btn" download="photobooth.jpg">⬇ DOWNLOAD</a>
+    <button id="again">NEXT GUEST ▶</button>
+  </div>
+</section>
+<div id="flash"></div>
+
+<script src="config.js"></script>
+<script>
+const CFG=window.BOOTH_CONFIG,$=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let META=[],fi=0,stream=null,track=null,torchOK=false,mirror=true,facing='environment',busy=false,state='live',reviewC=null,shots=[],printData=null,resetT=null,vcw=1000,vch=800;
+const vid=document.createElement('video');vid.playsInline=true;vid.muted=true;
+const view=$('view'),vc=view.getContext('2d');
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll('.s').forEach(s=>s.classList.toggle('on',s.id===id))}
+function logs(){return JSON.parse(localStorage.getItem('booth_log')||'[]')}
+function addLog(to,status){const l=logs();l.push({email:to,time:new Date().toISOString(),status});try{localStorage.setItem('booth_log',JSON.stringify(l))}catch(e){}$('count').textContent=l.length+' sends'}
+$('count').textContent=logs().length+' sends';
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('csv').onclick=()=>{const csv='email,time,status\n'+logs().map(l=>[l.email,l.time,'"'+String(l.status).replace(/"/g,"'")+'"'].join(',')).join('\n');
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='booth-emails.csv';a.click()};
+$('start').onclick=()=>show('s2');
+
+/* ---------- frames (8 designs mo, may kanya-kanyang bilang ng photos) ---------- */
+fetch('assets/frames/frames.json').then(r=>r.json()).then(m=>{META=m;const box=$('frames');
+ m.forEach((f,i)=>{const d=document.createElement('div');d.className='fr';d.innerHTML=`<img src="${f.file}" alt="Frame ${i+1}"><span class="badge">${f.slots.length} PHOTO${f.slots.length>1?'S':''}</span>`;
+  d.onclick=()=>{fi=i;shots=[];state='live';setView(0);$('tag').textContent='Ready? '+f.slots.length+' photo'+(f.slots.length>1?'s':'');show('s3');startCam()};box.appendChild(d)})})
+ .catch(()=>{$('frames').textContent='Hindi ma-load ang frames. Siguraduhing nasa repo ang assets/frames.'});
+function setView(j){const s=META[fi].slots[j],w=s[2],h=s[3];if(w>=h){vcw=1000;vch=Math.round(1000*h/w)}else{vch=1000;vcw=Math.round(1000*w/h)}view.width=vcw;view.height=vch}
+$('back3').onclick=()=>{stopCam();show('s2')};
+
+/* ---------- camera + REAL flash (torch) ---------- */
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop())}stream=track=null;torchOK=false}
+function chip(){$('chip').textContent=torchOK?'⚡ Flash: LED ng camera (real flash)':'💡 Screen flash lang: hindi ma-control ng browser/device na ito ang LED. (Gumagana ang real flash sa Android Chrome, rear camera.)'}
+async function startCam(id){const e=$('e3');e.hidden=true;stopCam();
+ try{const base={width:{ideal:1920},height:{ideal:1080}};
+  stream=await navigator.mediaDevices.getUserMedia({video:id?{...base,deviceId:{exact:id}}:{...base,facingMode:{ideal:facing}},audio:false});
+  vid.srcObject=stream;await vid.play();track=stream.getVideoTracks()[0];
+  const caps=track.getCapabilities?track.getCapabilities():{};torchOK=!!caps.torch;mirror=track.getSettings().facingMode!=='environment';chip();
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=track.getSettings().deviceId;
+  $('cam').innerHTML=devs.map((d,i)=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${d.label||'Camera '+(i+1)}</option>`).join('');
+ }catch(err){e.textContent='Hindi ma-open ang camera ('+(err.name||err)+'). I-allow ang camera permission at kailangan naka-https.';e.hidden=false}}
+$('cam').onchange=()=>startCam($('cam').value);
+$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam()};
+async function setTorch(on){if(!torchOK||!track)return false;try{await track.applyConstraints({advanced:[{torch:on}]});return on}catch(e){if(on){torchOK=false;chip()}return false}}
+function flashScreen(){const f=$('flash');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}
+
+/* ---------- drawing ---------- */
+function drawCover(c,src,sw,sh,dx,dy,dw,dh,flip){const k=Math.max(dw/sw,dh/sh),uw=dw/k,uh=dh/k,sx=(sw-uw)/2,sy=(sh-uh)*0.35; // bahagyang pataas para hindi maputol ang mukha
+ c.save();if(flip){c.translate(dx+dw,dy);c.scale(-1,1);c.drawImage(src,sx,sy,uw,uh,0,0,dw,dh)}else c.drawImage(src,sx,sy,uw,uh,dx,dy,dw,dh);c.restore()}
+(function loop(){if($('s3').classList.contains('on')){if(state==='review'&&reviewC)vc.drawImage(reviewC,0,0,vcw,vch);
+ else if(vid.readyState>1&&track)drawCover(vc,vid,vid.videoWidth,vid.videoHeight,0,0,vcw,vch,mirror);else{vc.fillStyle='#222';vc.fillRect(0,0,vcw,vch)}}requestAnimationFrame(loop)})();
+function grab(j){const s=META[fi].slots[j],o=document.createElement('canvas');o.width=Math.round(s[2]*1.5);o.height=Math.round(s[3]*1.5);
+ drawCover(o.getContext('2d'),vid,vid.videoWidth,vid.videoHeight,0,0,o.width,o.height,mirror);return o}
+let ac;function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.value=.15;o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* ---------- photo booth session: isa-isang shot ---------- */
+$('snap').onclick=async()=>{if(busy||!track||vid.readyState<2)return;busy=true;$('ctl').hidden=true;shots=[];const N=META[fi].slots.length;
+ for(let j=0;j<N;j++){setView(j);state='live';$('tag').textContent=`Photo ${j+1} / ${N}`;
+  for(let n=CFG.SHOT_COUNTDOWN||3;n>0;n--){$('cnt').textContent=n;beep(660,.12);await sleep(1000)}
+  $('cnt').textContent='';const lit=await setTorch(true);if(!lit)flashScreen();beep(990,.25);
+  await sleep(lit?450:120);const c=grab(j);setTorch(false);
+  shots.push(c);reviewC=c;state='review';$('cnt').textContent='✔';await sleep(CFG.REVIEW_MS||1600);$('cnt').textContent=''}
+ state='live';busy=false;$('ctl').hidden=false;finish()};
+
+async function finish(){stopCam();const fr=META[fi];
+ const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=fr.file});
+ const c=document.createElement('canvas');c.width=fr.w;c.height=fr.h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ fr.slots.forEach((s,i)=>x.drawImage(shots[i],s[0],s[1],s[2],s[3])); // swak sa slot, walang stretch (pareho ang aspect ratio)
+ x.drawImage(img,0,0);printData=c.toDataURL('image/jpeg',.93);
+ $('res').src=printData;$('dl').href=printData;$('dl').download='kai-photobooth-'+Date.now()+'.jpg';
+ $('send').disabled=false;$('send').textContent='📧 SEND TO EMAIL';setSt('');show('s4');armReset(CFG.RESET_AFTER||120)}
+$('retake').onclick=()=>{clearInterval(resetT);shots=[];setView(0);$('tag').textContent='Ready?';show('s3');startCam()};
+
+/* ---------- email (totoong attachment via Gmail/Apps Script) ---------- */
+function setSt(t,cls){const s=$('st');s.hidden=!t;s.textContent=t;s.className='pill '+(cls||'')}
+async function errText(r){let t='';try{t=(await r.text()).slice(0,200)}catch(e){}return r.status+' '+t}
+async function deliver(to){
+ if(CFG.GAS_URL){let r;try{r=await fetch(CFG.GAS_URL,{method:'POST',body:JSON.stringify({to,event:CFG.EVENT_NAME,image:printData})})}
+  catch(e){throw new Error('Walang koneksyon sa Apps Script URL. Check ang internet at ang GAS_URL.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Hindi valid ang sagot ng Apps Script. I-deploy ulit bilang Web app, "Anyone" ang access.')}
+  if(!j.ok)throw new Error(j.error||'Apps Script error');return}
+ // Fallback (link lang, hindi attachment): Cloudinary + EmailJS
+ if(!(CFG.CLOUDINARY_CLOUD&&CFG.CLOUDINARY_PRESET&&CFG.EMAILJS_PUBLIC_KEY&&CFG.EMAILJS_SERVICE_ID&&CFG.EMAILJS_TEMPLATE_ID))throw new Error('Walang email setup sa config.js (GAS_URL).');
+ const fd=new FormData();fd.append('file',printData);fd.append('upload_preset',CFG.CLOUDINARY_PRESET);
+ const up=await fetch(`https://api.cloudinary.com/v1_1/${CFG.CLOUDINARY_CLOUD}/image/upload`,{method:'POST',body:fd});if(!up.ok)throw new Error('Cloudinary: '+await errText(up));
+ const url=(await up.json()).secure_url;
+ const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:CFG.EMAILJS_SERVICE_ID,template_id:CFG.EMAILJS_TEMPLATE_ID,user_id:CFG.EMAILJS_PUBLIC_KEY,template_params:{to_email:to,photo_url:url,event_name:CFG.EVENT_NAME}})});
+ if(!r.ok)throw new Error('EmailJS: '+await errText(r))}
+$('send').onclick=async()=>{const to=$('email').value.trim();if(!/^\S+@\S+\.\S+$/.test(to)){setSt('Ilagay ang tamang email.','err');return}
+ $('send').disabled=true;$('send').textContent='⏳ SENDING…';setSt('Sending… huwag munang isara.','wait');
+ try{await deliver(to);setSt('✅ Na-send na sa '+to+'!','ok');$('send').textContent='✔ SENT';addLog(to,'sent');armReset(25)}
+ catch(e){const m=e.message||String(e);setSt('⚠ Hindi na-send: '+m,'err');addLog(to,'failed: '+m);$('send').disabled=false;$('send').textContent='🔁 TRY AGAIN'}};
+$('email').oninput=()=>armReset(CFG.RESET_AFTER||120);
+
+function armReset(sec){clearInterval(resetT);let t=sec;resetT=setInterval(()=>{if(--t<=0)reset()},1000)}
+function reset(){clearInterval(resetT);stopCam();shots=[];printData=null;$('email').value='';show('s1')}
+$('again').onclick=reset;
+document.fonts&&document.fonts.load('40px Bungee');
+</script>
+</body>
+</html>
